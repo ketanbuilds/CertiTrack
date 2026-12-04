@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}CertiTrack - Issue & Verify Certificates{% endblock %}
+
+{% block content %}
+<div class="py-5 bg-white border-bottom">
+  <div class="container text-center py-4">
+    <h1 class="display-4 fw-bold text-dark mb-3">Issue certificates. Verify them online.</h1>
+    <p class="lead text-muted mx-auto" style="max-width: 650px;">
+      A Django-based platform for student clubs and community organizations to issue PDF certificates with QR codes linked to public verification pages.
+    </p>
+    <div class="mt-4 d-flex justify-content-center gap-3">
+      <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4">Get Started</a>
+      <a href="{% url 'verify_form' %}" class="btn btn-outline-secondary btn-lg px-4">Verify Certificate</a>
+    </div>
+  </div>
+</div>
+
+<div class="container my-5">
+  <div class="row justify-content-center mb-5">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 text-center">
+          <h4 class="card-title fw-bold mb-3">Quick Certificate Verification</h4>
+          <p class="text-muted small mb-4">Enter a 13-character Certificate ID (e.g., CT-XXXXXXXXXX) to verify authenticity.</p>
+          <form method="get" action="{% url 'verify_form' %}" class="d-flex gap-2">
+            <input type="text" name="code" class="form-control form-control-lg font-monospace text-uppercase" placeholder="CT-XXXXXXXXXX" required>
+            <button type="submit" class="btn btn-dark btn-lg px-4">Verify</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mb-5">
+    <h2 class="fw-bold mb-4">How It Works</h2>
+    <div class="row g-4 text-start">
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="card-body">
+            <div class="badge bg-primary fs-5 mb-3">1</div>
+            <h5 class="fw-bold">Create Organization & Event</h5>
+            <p class="text-muted">Register your student club, invite team members, and define your workshop or competition details.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="card-body">
+            <div class="badge bg-primary fs-5 mb-3">2</div>
+            <h5 class="fw-bold">Issue In Bulk or Manually</h5>
+            <p class="text-muted">Generate professional PDF certificates one by one or upload a CSV file with automatic batch validation.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm p-3">
+          <div class="card-body">
+            <div class="badge bg-primary fs-5 mb-3">3</div>
+            <h5 class="fw-bold">Instant QR Verification</h5>
+            <p class="text-muted">Each certificate includes a unique QR code that opens its public verification record.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="text-center mb-5">
+    <h2 class="fw-bold mb-4">Platform Features</h2>
+    <div class="row g-4 text-start">
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm p-2">
+          <div class="card-body">
+            <h5 class="fw-bold">Bulk Issuing</h5>
+            <p class="text-muted small">Upload CSV files of up to 100 recipients with in-memory validation and instant preview before issuing.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm p-2">
+          <div class="card-body">
+            <h5 class="fw-bold">QR Verification</h5>
+            <p class="text-muted small">Publicly accessible verification page confirms validity, event date, and recipient details in seconds.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm p-2">
+          <div class="card-body">
+            <h5 class="fw-bold">Revoke Anytime</h5>
+            <p class="text-muted small">Organization owners can revoke compromised or incorrect certificates and re-issue corrections cleanly.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="card h-100 border-0 shadow-sm p-2">
+          <div class="card-body">
+            <h5 class="fw-bold">Team Access</h5>
+            <p class="text-muted small">Role-based controls allow team members to create events and issue certificates while owners retain admin control.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

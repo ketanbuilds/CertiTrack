@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}My Organizations - CertiTrack{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h2 class="fw-bold mb-1">My Organizations</h2>
+      <p class="text-muted small mb-0">Organizations you own or collaborate with.</p>
+    </div>
+    <div>
+      {% if can_create_org %}
+        <a href="{% url 'org_create' %}" class="btn btn-primary">Create Organization</a>
+      {% else %}
+        <button class="btn btn-secondary" disabled title="Reached limit of {{ max_orgs }} owned organizations">
+          Create Organization (Limit Reached)
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if org_data %}
+    <div class="row g-4">
+      {% for item in org_data %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card h-100 shadow-sm border-0">
+            <div class="card-body p-4 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <h5 class="card-title fw-bold mb-0 text-dark">{{ item.org.name }}</h5>
+                {% if item.membership.role == 'OWNER' %}
+                  <span class="badge bg-primary">Owner</span>
+                {% else %}
+                  <span class="badge bg-secondary">Member</span>
+                {% endif %}
+              </div>
+              <p class="text-muted small mb-4 flex-grow-1">
+                {{ item.org.description|default:"No description provided." }}
+              </p>
+              <div class="border-top pt-3 d-flex justify-content-between text-muted small mb-3">
+                <span><strong>{{ item.event_count }}</strong> Events</span>
+                <span><strong>{{ item.cert_count }}</strong> Active Certs</span>
+              </div>
+              <a href="{% url 'org_detail' item.org.id %}" class="btn btn-outline-primary w-100">Manage Organization</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card border-0 shadow-sm p-5 text-center my-4">
+      <h4 class="fw-bold text-muted mb-3">No Organizations Yet</h4>
+      <p class="text-muted mb-4">You are not currently an owner or member of any organization.</p>
+      {% if can_create_org %}
+        <div>
+          <a href="{% url 'org_create' %}" class="btn btn-primary px-4">Create Your First Organization</a>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

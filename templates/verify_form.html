@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Verify Certificate - CertiTrack{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-md-5">
+          <div class="text-center mb-4">
+            <h3 class="fw-bold">Verify a Certificate</h3>
+            <p class="text-muted small">Enter the 13-character Certificate ID found on the certificate or below the QR code.</p>
+          </div>
+
+          <form method="post" action="{% url 'verify_form' %}" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger py-2">
+                {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="mb-4">
+              <label for="{{ form.code.id_for_label }}" class="form-label fw-semibold">Certificate ID</label>
+              {{ form.code }}
+              {% if form.code.errors %}
+                <div class="text-danger small mt-2">
+                  {% for error in form.code.errors %}{{ error }}<br>{% endfor %}
+                </div>
+              {% endif %}
+              <div class="form-text small text-muted mt-2">Format: <code>CT-XXXXXXXXXX</code> (uppercase letters and digits 2-9)</div>
+            </div>
+
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary btn-lg">Verify Authenticity</button>
+            </div>
+          </form>
+
+          <div class="alert alert-light border mt-4 mb-0 text-center text-muted small">
+            CertiTrack does not verify organization identity. Certificates reflect records created by self-registered organizations.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

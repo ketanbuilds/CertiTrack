@@ -1,0 +1,5 @@
+Django==5.2.19
+djangorestframework==3.18.3
+reportlab==5.1.0
+PyMySQL==1.2.4
+python-decouple==3.8
