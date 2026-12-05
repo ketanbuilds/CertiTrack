@@ -1,48 +1,48 @@
 {% extends 'base.html' %}
 
-{% block title %}Login - CertiTrack{% endblock %}
+{% block title %}Log in - CertiTrack{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-5 col-lg-4">
-      <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
-          <h3 class="fw-bold mb-3 text-center">Log In</h3>
-          <p class="text-muted small text-center mb-4">Access your organization dashboard and events.</p>
+<div class="ct-page">
+  <div class="ct-form-card">
+    <div class="ct-card">
+      <div class="ct-card-body ct-stack">
+        <div>
+          <span class="ct-label">CLUB ACCESS</span>
+          <span class="ct-gold-rule" aria-hidden="true"></span>
+          <h1 class="ct-title-gap" style="font-size: 1.75rem; margin-top: 12px;">Log in</h1>
+          <p class="ct-muted mb-0">Sign in to manage your club and its certificates.</p>
+        </div>
 
-          <form method="post" novalidate>
-            {% csrf_token %}
-            {% if form.non_field_errors %}
-              <div class="alert alert-danger py-2">
-                {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
-              </div>
+        <form method="post" novalidate class="ct-form-stack">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              <div>{% for err in form.non_field_errors %}{{ err }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+            </div>
+          {% endif %}
+
+          <div>
+            <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+              <div class="ct-field-error">{{ form.username.errors.0 }}</div>
             {% endif %}
-
-            <div class="mb-3">
-              <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Username</label>
-              {{ form.username }}
-              {% if form.username.errors %}
-                <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
-              {% endif %}
-            </div>
-
-            <div class="mb-3">
-              <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">Password</label>
-              {{ form.password }}
-              {% if form.password.errors %}
-                <div class="text-danger small mt-1">{{ form.password.errors.0 }}</div>
-              {% endif %}
-            </div>
-
-            <div class="d-grid mt-4">
-              <button type="submit" class="btn btn-primary btn-lg">Log In</button>
-            </div>
-          </form>
-
-          <div class="text-center mt-4 text-muted small">
-            Don't have an account? <a href="{% url 'register' %}">Register here</a>.
           </div>
+
+          <div>
+            <label for="{{ form.password.id_for_label }}" class="form-label">Password</label>
+            {{ form.password }}
+            {% if form.password.errors %}
+              <div class="ct-field-error">{{ form.password.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn-ct-primary btn-ct-block">Log in &rarr;</button>
+        </form>
+
+        <div class="ct-muted" style="border-top: 1px solid var(--ct-border); padding-top: 16px; font-size: 15px;">
+          New to CertiTrack? <a href="{% url 'register' %}">Create an account</a>
         </div>
       </div>
     </div>

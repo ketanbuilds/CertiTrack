@@ -1,39 +1,41 @@
 {% extends 'base.html' %}
 
-{% block title %}Add Member - {{ org.name }}{% endblock %}
+{% block title %}Add Team Member - {{ org.name }} - CertiTrack{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-5">
-      <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
-          <h4 class="fw-bold mb-2">Add Team Member</h4>
-          <p class="text-muted small mb-4">Add an existing active user as a Member of <strong>{{ org.name }}</strong>.</p>
-
-          <form method="post" novalidate>
-            {% csrf_token %}
-            {% if form.non_field_errors %}
-              <div class="alert alert-danger py-2">
-                {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
-              </div>
-            {% endif %}
-
-            <div class="mb-3">
-              <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Username</label>
-              {{ form.username }}
-              {% if form.username.errors %}
-                <div class="text-danger small mt-1">{{ form.username.errors.0 }}</div>
-              {% endif %}
-              <div class="form-text small text-muted">User must already be registered and active on CertiTrack.</div>
-            </div>
-
-            <div class="d-flex justify-content-end gap-2 mt-4">
-              <a href="{% url 'org_detail' org.id %}" class="btn btn-outline-secondary">Cancel</a>
-              <button type="submit" class="btn btn-primary">Add Member</button>
-            </div>
-          </form>
+<div class="ct-page">
+  <div class="ct-form-card">
+    <div class="ct-card">
+      <div class="ct-card-body ct-stack">
+        <div>
+          <span class="ct-label">TEAM ACCESS</span>
+          <span class="ct-gold-rule" aria-hidden="true"></span>
+          <h1 class="ct-title-gap" style="font-size: 1.75rem; margin-top: 12px;">Add team member</h1>
+          <p class="ct-muted mb-0">Add an existing user as a Member of <strong>{{ org.name }}</strong>.</p>
         </div>
+
+        <form method="post" novalidate class="ct-form-stack">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              <div>{% for err in form.non_field_errors %}{{ err }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+            </div>
+          {% endif %}
+
+          <div>
+            <label for="{{ form.username.id_for_label }}" class="form-label">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+              <div class="ct-field-error">{{ form.username.errors.0 }}</div>
+            {% endif %}
+            <div class="form-text">The person must already have an active CertiTrack account.</div>
+          </div>
+
+          <div class="ct-form-stack" style="margin-top: 8px;">
+            <button type="submit" class="btn-ct-primary btn-ct-block">Add member &rarr;</button>
+            <a href="{% url 'org_detail' org.id %}" class="btn-ct-secondary btn-ct-block">Cancel</a>
+          </div>
+        </form>
       </div>
     </div>
   </div>

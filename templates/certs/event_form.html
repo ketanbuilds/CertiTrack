@@ -1,77 +1,81 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if is_edit %}Edit Event - {{ event.name }}{% else %}New Event - {{ org.name }}{% endif %}{% endblock %}
+{% block title %}{% if is_edit %}Edit Event - {{ event.name }}{% else %}New Event - {{ org.name }}{% endif %} - CertiTrack{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-7 col-lg-6">
-      <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
-          <h3 class="fw-bold mb-2">{% if is_edit %}Edit Event{% else %}Create Event{% endif %}</h3>
-          <p class="text-muted small mb-4">Organization: <strong>{{ org.name }}</strong></p>
+<div class="ct-page">
+  <div class="ct-form-card ct-form-card--wide">
+    <div class="ct-card">
+      <div class="ct-card-body ct-stack">
+        <div>
+          <span class="ct-label">EVENT DETAILS</span>
+          <span class="ct-gold-rule" aria-hidden="true"></span>
+          <h1 class="ct-title-gap" style="font-size: 1.75rem; margin-top: 12px;">{% if is_edit %}Edit event{% else %}Create an event{% endif %}</h1>
+          <p class="ct-muted mb-0">Organization: <strong>{{ org.name }}</strong></p>
+        </div>
 
-          {% if is_locked %}
-            <div class="alert alert-warning mb-4" role="alert">
-              <strong>Event Locked:</strong> Certificates have already been issued for this event. Event details cannot be modified.
+        {% if is_locked %}
+          <div class="alert alert-warning mb-0" role="alert">
+            <div>
+              <strong>Event Locked:</strong> Certificates have already been issued for this event. Event details cannot be changed.
+            </div>
+          </div>
+        {% endif %}
+
+        <form method="post" novalidate class="ct-form-stack">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              <div>{% for err in form.non_field_errors %}{{ err }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
             </div>
           {% endif %}
 
-          <form method="post" novalidate>
-            {% csrf_token %}
-            {% if form.non_field_errors %}
-              <div class="alert alert-danger py-2">
-                {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
-              </div>
+          <div>
+            <label for="{{ form.name.id_for_label }}" class="form-label">Event name</label>
+            <input type="text" name="name" id="{{ form.name.id_for_label }}" class="form-control" value="{{ form.name.value|default:'' }}" {% if is_locked %}disabled{% endif %} required>
+            {% if form.name.errors %}
+              <div class="ct-field-error">{{ form.name.errors.0 }}</div>
             {% endif %}
+          </div>
 
-            <div class="mb-3">
-              <label for="{{ form.name.id_for_label }}" class="form-label fw-semibold">Event Name</label>
-              <input type="text" name="name" id="{{ form.name.id_for_label }}" class="form-control" value="{{ form.name.value|default:'' }}" {% if is_locked %}disabled{% endif %} required>
-              {% if form.name.errors %}
-                <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
-              {% endif %}
-            </div>
+          <div>
+            <label for="{{ form.event_date.id_for_label }}" class="form-label">Event date</label>
+            <input type="date" name="event_date" id="{{ form.event_date.id_for_label }}" class="form-control" value="{{ form.event_date.value|date:'Y-m-d'|default:form.event_date.value|default:'' }}" {% if is_locked %}disabled{% endif %} required>
+            {% if form.event_date.errors %}
+              <div class="ct-field-error">{{ form.event_date.errors.0 }}</div>
+            {% endif %}
+          </div>
 
-            <div class="mb-3">
-              <label for="{{ form.event_date.id_for_label }}" class="form-label fw-semibold">Event Date</label>
-              <input type="date" name="event_date" id="{{ form.event_date.id_for_label }}" class="form-control" value="{{ form.event_date.value|date:'Y-m-d'|default:form.event_date.value|default:'' }}" {% if is_locked %}disabled{% endif %} required>
-              {% if form.event_date.errors %}
-                <div class="text-danger small mt-1">{{ form.event_date.errors.0 }}</div>
-              {% endif %}
-            </div>
+          <div>
+            <label for="{{ form.signatory_name.id_for_label }}" class="form-label">Signatory name (optional)</label>
+            <input type="text" name="signatory_name" id="{{ form.signatory_name.id_for_label }}" class="form-control" value="{{ form.signatory_name.value|default:'' }}" {% if is_locked %}disabled{% endif %}>
+            {% if form.signatory_name.errors %}
+              <div class="ct-field-error">{{ form.signatory_name.errors.0 }}</div>
+            {% endif %}
+            <div class="form-text">e.g. Dr. Jane Doe</div>
+          </div>
 
-            <div class="mb-3">
-              <label for="{{ form.signatory_name.id_for_label }}" class="form-label fw-semibold">Signatory Name (Optional)</label>
-              <input type="text" name="signatory_name" id="{{ form.signatory_name.id_for_label }}" class="form-control" value="{{ form.signatory_name.value|default:'' }}" {% if is_locked %}disabled{% endif %}>
-              {% if form.signatory_name.errors %}
-                <div class="text-danger small mt-1">{{ form.signatory_name.errors.0 }}</div>
-              {% endif %}
-              <div class="form-text small text-muted">e.g. Dr. Jane Doe</div>
-            </div>
+          <div>
+            <label for="{{ form.signatory_title.id_for_label }}" class="form-label">Signatory title (optional)</label>
+            <input type="text" name="signatory_title" id="{{ form.signatory_title.id_for_label }}" class="form-control" value="{{ form.signatory_title.value|default:'' }}" {% if is_locked %}disabled{% endif %}>
+            {% if form.signatory_title.errors %}
+              <div class="ct-field-error">{{ form.signatory_title.errors.0 }}</div>
+            {% endif %}
+            <div class="form-text">e.g. Faculty Coordinator</div>
+          </div>
 
-            <div class="mb-3">
-              <label for="{{ form.signatory_title.id_for_label }}" class="form-label fw-semibold">Signatory Title (Optional)</label>
-              <input type="text" name="signatory_title" id="{{ form.signatory_title.id_for_label }}" class="form-control" value="{{ form.signatory_title.value|default:'' }}" {% if is_locked %}disabled{% endif %}>
-              {% if form.signatory_title.errors %}
-                <div class="text-danger small mt-1">{{ form.signatory_title.errors.0 }}</div>
+          <div class="ct-form-stack" style="margin-top: 8px;">
+            {% if is_edit %}
+              {% if not is_locked %}
+                <button type="submit" class="btn-ct-primary btn-ct-block">Save changes &rarr;</button>
               {% endif %}
-              <div class="form-text small text-muted">e.g. Faculty Coordinator</div>
-            </div>
-
-            <div class="d-flex justify-content-end gap-2 mt-4">
-              {% if is_edit %}
-                <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-secondary">Back to Event</a>
-                {% if not is_locked %}
-                  <button type="submit" class="btn btn-primary">Save Changes</button>
-                {% endif %}
-              {% else %}
-                <a href="{% url 'org_detail' org.id %}" class="btn btn-outline-secondary">Cancel</a>
-                <button type="submit" class="btn btn-primary">Create Event</button>
-              {% endif %}
-            </div>
-          </form>
-        </div>
+              <a href="{% url 'event_detail' event.id %}" class="btn-ct-secondary btn-ct-block">Back to event</a>
+            {% else %}
+              <button type="submit" class="btn-ct-primary btn-ct-block">Create event &rarr;</button>
+              <a href="{% url 'org_detail' org.id %}" class="btn-ct-secondary btn-ct-block">Cancel</a>
+            {% endif %}
+          </div>
+        </form>
       </div>
     </div>
   </div>

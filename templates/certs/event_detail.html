@@ -3,194 +3,205 @@
 {% block title %}{{ event.name }} - CertiTrack{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+<div class="ct-page ct-stack">
+  <div class="ct-page-header" style="margin-bottom: 0;">
     <div>
-      <div class="d-flex align-items-center gap-2 mb-1">
-        <h2 class="fw-bold mb-0">{{ event.name }}</h2>
+      <div class="ct-actions ct-title-gap">
+        <h1 style="font-size: 2rem; margin-bottom: 0;">{{ event.name }}</h1>
         {% if is_locked %}
-          <span class="badge bg-warning text-dark">Locked</span>
+          <span class="ct-badge ct-badge--locked">Locked</span>
         {% else %}
-          <span class="badge bg-light text-secondary border">Draft</span>
+          <span class="ct-badge ct-badge--draft">Draft</span>
         {% endif %}
       </div>
-      <p class="text-muted small mb-0">
-        Organization: <a href="{% url 'org_detail' event.organization.id %}" class="text-decoration-none">{{ event.organization.name }}</a>
+      <p class="ct-muted mb-0">
+        Organization: <a href="{% url 'org_detail' event.organization.id %}">{{ event.organization.name }}</a>
         &bull; Date: {{ event.event_date|date:"d F Y" }}
-        {% if event.signatory_name %}&bull; Signatory: {{ event.signatory_name }} ({{ event.signatory_title }}){% endif %}
+        {% if event.signatory_name %}&bull; Signatory: {{ event.signatory_name }}{% if event.signatory_title %} ({{ event.signatory_title }}){% endif %}{% endif %}
       </p>
     </div>
 
-    <div class="d-flex flex-wrap gap-2">
-      <a href="{% url 'manual_issue' event.id %}" class="btn btn-primary btn-sm">Issue Certificate</a>
-      <a href="{% url 'event_upload' event.id %}" class="btn btn-outline-primary btn-sm">Upload CSV</a>
-      {% if active_count > 0 %}
-        <a href="{% url 'event_zip' event.id %}" class="btn btn-outline-secondary btn-sm">Download ZIP ({{ active_count }})</a>
+    <div class="ct-actions">
+      {% if not is_locked %}
+        <a href="{% url 'event_edit' event.id %}" class="btn-ct-secondary btn-ct-sm">Edit</a>
       {% else %}
-        <button class="btn btn-outline-secondary btn-sm" disabled title="No active certificates">Download ZIP</button>
+        <button type="button" class="btn-ct-secondary btn-ct-sm" disabled title="Locked: certificates have been issued">Edit (Locked)</button>
       {% endif %}
 
-      <form method="post" action="{% url 'event_duplicate' event.id %}" class="d-inline">
+      <form method="post" action="{% url 'event_duplicate' event.id %}" style="margin: 0;">
         {% csrf_token %}
-        <button type="submit" class="btn btn-outline-secondary btn-sm">Duplicate</button>
+        <button type="submit" class="btn-ct-secondary btn-ct-sm">Duplicate</button>
       </form>
 
-      {% if not is_locked %}
-        <a href="{% url 'event_edit' event.id %}" class="btn btn-outline-secondary btn-sm">Edit</a>
-      {% else %}
-        <button class="btn btn-outline-secondary btn-sm" disabled title="Locked: certificates have been issued">Edit (Locked)</button>
-      {% endif %}
-
       {% if is_owner and not is_locked %}
-        <form method="post" action="{% url 'event_delete' event.id %}" class="d-inline">
+        <form method="post" action="{% url 'event_delete' event.id %}" style="margin: 0;">
           {% csrf_token %}
-          <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+          <button type="submit" class="btn-ct-danger btn-ct-sm" onclick="return confirm('Are you sure you want to delete {{ event.name|escapejs }}?');">Delete</button>
         </form>
       {% endif %}
     </div>
   </div>
 
-  <div class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-3">
-      <form method="get" class="row g-2 align-items-center">
-        <div class="col-md-5">
-          <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search by recipient name, code, or identifier...">
-        </div>
-        <div class="col-md-4">
-          <select name="status" class="form-select form-select-sm">
-            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Certificates ({{ total_count }})</option>
-            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Only ({{ active_count }})</option>
-            <option value="revoked" {% if status_filter == 'revoked' %}selected{% endif %}>Revoked Only</option>
-          </select>
-        </div>
-        <div class="col-md-3 d-flex gap-2">
-          <button type="submit" class="btn btn-dark btn-sm px-3">Filter</button>
+  <div class="ct-card">
+    <div class="ct-card-body" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+      <div>
+        <div class="ct-label">ISSUE &amp; DOWNLOAD</div>
+        <div class="ct-muted" style="font-size: 15px; margin-top: 4px;">Add certificates individually, upload a CSV batch, or download all active PDFs.</div>
+      </div>
+      <div class="ct-actions">
+        <a href="{% url 'manual_issue' event.id %}" class="btn-ct-primary">Issue certificate &rarr;</a>
+        <a href="{% url 'event_upload' event.id %}" class="btn-ct-secondary">Upload CSV</a>
+        {% if active_count > 0 %}
+          <a href="{% url 'event_zip' event.id %}" class="btn-ct-secondary">Download ZIP ({{ active_count }})</a>
+        {% else %}
+          <button type="button" class="btn-ct-secondary" disabled title="No active certificates">Download ZIP</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="ct-card">
+    <div class="ct-card-body">
+      <form method="get" class="ct-filter-grid">
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by recipient name, code, or identifier..." aria-label="Search certificates">
+        <select name="status" class="form-select" aria-label="Filter by status">
+          <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All certificates ({{ total_count }})</option>
+          <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active only ({{ active_count }})</option>
+          <option value="revoked" {% if status_filter == 'revoked' %}selected{% endif %}>Revoked only</option>
+        </select>
+        <div class="ct-actions">
+          <button type="submit" class="btn-ct-primary">Filter</button>
           {% if q or status_filter != 'all' %}
-            <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-secondary btn-sm">Clear</a>
+            <a href="{% url 'event_detail' event.id %}" class="btn-ct-secondary">Clear</a>
           {% endif %}
         </div>
       </form>
     </div>
   </div>
 
-  <div class="card border-0 shadow-sm">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-      <h5 class="fw-bold mb-0">Issued Certificates</h5>
-      <span class="text-muted small">Total: {{ total_count }} / {{ max_certs }} max</span>
+  <div class="ct-card">
+    <div class="ct-card-header">
+      <h2 style="font-size: 1.3rem; margin-bottom: 0;">Issued certificates</h2>
+      <span class="ct-label">TOTAL: {{ total_count }} / {{ max_certs }} MAX</span>
     </div>
-    <div class="card-body p-0">
-      {% if page_obj.object_list %}
-        <div class="table-responsive">
-          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+
+    {% if page_obj.object_list %}
+      <div class="ct-table-wrap">
+        <table class="ct-table">
+          <thead>
+            <tr>
+              <th>Recipient name</th>
+              <th>Type</th>
+              <th>Code</th>
+              <th>Identifier</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cert in page_obj.object_list %}
               <tr>
-                <th>Recipient Name</th>
-                <th>Type</th>
-                <th>Code</th>
-                <th>Identifier</th>
-                <th>Status</th>
-                <th class="text-end">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for cert in page_obj.object_list %}
-                <tr>
-                  <td class="fw-semibold">{{ cert.recipient_name }}</td>
-                  <td><span class="badge bg-light text-dark border">{{ cert.get_certificate_type_display }}</span></td>
-                  <td><code>{{ cert.code }}</code></td>
-                  <td><small class="text-muted">{{ cert.identifier|default:"&mdash;" }}</small></td>
-                  <td>
+                <td style="font-weight: 600;">{{ cert.recipient_name }}</td>
+                <td><span class="ct-badge ct-badge--neutral">{{ cert.get_certificate_type_display }}</span></td>
+                <td><code>{{ cert.code }}</code></td>
+                <td class="ct-muted">{{ cert.identifier|default:"&mdash;" }}</td>
+                <td>
+                  {% if cert.status == 'ACTIVE' %}
+                    <span class="ct-badge ct-badge--active">Active</span>
+                  {% else %}
+                    <span class="ct-badge ct-badge--revoked">Revoked</span>
+                  {% endif %}
+                </td>
+                <td style="text-align: right;">
+                  <div class="ct-actions" style="justify-content: flex-end;">
                     {% if cert.status == 'ACTIVE' %}
-                      <span class="badge bg-success">Active</span>
-                    {% else %}
-                      <span class="badge bg-danger">Revoked</span>
+                      <a href="{% url 'certificate_pdf' cert.code %}" class="btn-ct-secondary btn-ct-sm" target="_blank">PDF</a>
                     {% endif %}
-                  </td>
-                  <td class="text-end">
-                    <div class="d-inline-flex gap-1">
-                      {% if cert.status == 'ACTIVE' %}
-                        <a href="{% url 'certificate_pdf' cert.code %}" class="btn btn-outline-primary btn-sm" target="_blank">PDF</a>
-                      {% endif %}
-                      <a href="{% url 'verify_detail' cert.code %}" class="btn btn-outline-secondary btn-sm" target="_blank">Verify</a>
+                    <a href="{% url 'verify_detail' cert.code %}" class="btn-ct-secondary btn-ct-sm" target="_blank">Check</a>
 
-                      {% if is_owner and cert.status == 'ACTIVE' %}
-                        <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#revokeModal{{ cert.id }}">
-                          Revoke
-                        </button>
+                    {% if is_owner and cert.status == 'ACTIVE' %}
+                      <button type="button" class="btn-ct-danger btn-ct-sm" data-bs-toggle="modal" data-bs-target="#revokeModal{{ cert.id }}">
+                        Revoke
+                      </button>
 
-                        <div class="modal fade text-start" id="revokeModal{{ cert.id }}" tabindex="-1" aria-hidden="true">
-                          <div class="modal-dialog">
-                            <div class="modal-content">
-                              <form method="post" action="{% url 'certificate_revoke' cert.code %}">
-                                {% csrf_token %}
-                                <div class="modal-header">
-                                  <h5 class="modal-title fw-bold">Revoke Certificate</h5>
-                                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                      <div class="modal fade" id="revokeModal{{ cert.id }}" tabindex="-1" aria-hidden="true" style="text-align: left;">
+                        <div class="modal-dialog">
+                          <div class="modal-content">
+                            <form method="post" action="{% url 'certificate_revoke' cert.code %}">
+                              {% csrf_token %}
+                              <div class="modal-header">
+                                <h3 class="modal-title" style="font-size: 1.25rem; margin-bottom: 0;">Revoke certificate</h3>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                              </div>
+                              <div class="modal-body ct-stack">
+                                <p class="mb-0">Are you sure you want to revoke certificate <code>{{ cert.code }}</code> for <strong>{{ cert.recipient_name }}</strong>?</p>
+                                <p class="ct-muted mb-0" style="font-size: 15px;">Revoking frees the slot so a corrected certificate can be issued. Revocation cannot be undone.</p>
+                                <div>
+                                  <label for="reason-{{ cert.id }}" class="form-label">Reason (optional)</label>
+                                  <input id="reason-{{ cert.id }}" type="text" name="reason" class="form-control" placeholder="e.g. Typo in name">
                                 </div>
-                                <div class="modal-body">
-                                  <p>Are you sure you want to revoke certificate <code>{{ cert.code }}</code> for <strong>{{ cert.recipient_name }}</strong>?</p>
-                                  <p class="small text-muted">Revoking frees the slot so a corrected certificate can be issued. Revocation cannot be undone.</p>
-                                  <div class="mb-3">
-                                    <label class="form-label small fw-semibold">Reason (Optional)</label>
-                                    <input type="text" name="reason" class="form-control form-control-sm" placeholder="e.g. Typo in name or disqualified">
-                                  </div>
-                                </div>
-                                <div class="modal-footer">
-                                  <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                                  <button type="submit" class="btn btn-danger btn-sm">Confirm Revocation</button>
-                                </div>
-                              </form>
-                            </div>
+                              </div>
+                              <div class="modal-footer">
+                                <button type="button" class="btn-ct-secondary btn-ct-sm" data-bs-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn-ct-danger btn-ct-sm" onclick="return confirm('Revoke certificate {{ cert.code|escapejs }}? This cannot be undone.');">Confirm revocation</button>
+                              </div>
+                            </form>
                           </div>
                         </div>
-                      {% endif %}
-                    </div>
-                  </td>
-                </tr>
+                      </div>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page_obj.has_other_pages %}
+        <div class="ct-card-footer">
+          <nav aria-label="Certificates pagination">
+            <ul class="ct-pagination">
+              {% if page_obj.has_previous %}
+                <li>
+                  <a href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Previous</a>
+                </li>
+              {% else %}
+                <li class="is-disabled"><span>Previous</span></li>
+              {% endif %}
+
+              {% for p in page_obj.paginator.page_range %}
+                {% if page_obj.number == p %}
+                  <li class="is-active"><span>{{ p }}</span></li>
+                {% else %}
+                  <li>
+                    <a href="?page={{ p }}{% if q %}&q={{ q }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ p }}</a>
+                  </li>
+                {% endif %}
               {% endfor %}
-            </tbody>
-          </table>
-        </div>
 
-        {% if page_obj.has_other_pages %}
-          <div class="card-footer bg-white border-top py-3">
-            <nav aria-label="Certificates pagination">
-              <ul class="pagination pagination-sm justify-content-center mb-0">
-                {% if page_obj.has_previous %}
-                  <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Previous</a>
-                  </li>
-                {% else %}
-                  <li class="page-item disabled"><span class="page-link">Previous</span></li>
-                {% endif %}
-
-                {% for p in page_obj.paginator.page_range %}
-                  {% if page_obj.number == p %}
-                    <li class="page-item active"><span class="page-link">{{ p }}</span></li>
-                  {% else %}
-                    <li class="page-item">
-                      <a class="page-link" href="?page={{ p }}{% if q %}&q={{ q }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">{{ p }}</a>
-                    </li>
-                  {% endif %}
-                {% endfor %}
-
-                {% if page_obj.has_next %}
-                  <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next</a>
-                  </li>
-                {% else %}
-                  <li class="page-item disabled"><span class="page-link">Next</span></li>
-                {% endif %}
-              </ul>
-            </nav>
-          </div>
-        {% endif %}
-      {% else %}
-        <div class="p-5 text-center text-muted">
-          No certificates found matching your criteria.
+              {% if page_obj.has_next %}
+                <li>
+                  <a href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}">Next</a>
+                </li>
+              {% else %}
+                <li class="is-disabled"><span>Next</span></li>
+              {% endif %}
+            </ul>
+          </nav>
         </div>
       {% endif %}
-    </div>
+    {% else %}
+      <div class="ct-empty-state ct-stack" style="align-items: center;">
+        {% if q or status_filter != 'all' %}
+          <p class="ct-muted mb-0">No certificates match your current search or filter.</p>
+          <a href="{% url 'event_detail' event.id %}" class="btn-ct-secondary">Clear filters</a>
+        {% else %}
+          <p class="ct-muted mb-0">No certificates have been issued for this event yet.</p>
+          <a href="{% url 'manual_issue' event.id %}" class="btn-ct-primary">Issue first certificate &rarr;</a>
+        {% endif %}
+      </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

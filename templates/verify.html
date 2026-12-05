@@ -2,63 +2,80 @@
 
 {% block title %}Certificate {{ cert.code }} - CertiTrack{% endblock %}
 
+{% block meta_description %}
+<meta name="description" content="Public certificate record for {{ cert.code }} on CertiTrack.">
+{% endblock %}
+
 {% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-7">
-      <div class="card shadow-sm border-0">
-        <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-          <span class="text-muted small fw-semibold">CERTIFICATE RECORD</span>
-          <span class="font-monospace fw-bold">{{ cert.code }}</span>
-        </div>
-        <div class="card-body p-4 p-md-5">
-          <div class="text-center mb-4 pb-3 border-bottom">
+<div class="ct-page">
+  <div class="ct-verify-card ct-stack">
+    <div class="ct-card">
+      <div class="ct-card-header">
+        <span class="ct-label">CERTIFICATE RECORD</span>
+        <span class="ct-mono" style="font-weight: 600; color: var(--ct-navy);">{{ cert.code }}</span>
+      </div>
+
+      <div class="ct-card-body ct-stack">
+        <div>
+          <div class="ct-actions ct-title-gap">
             {% if cert.status == 'ACTIVE' %}
-              <span class="badge bg-success fs-6 px-3 py-2">VALID CERTIFICATE</span>
+              <span class="ct-badge ct-badge--valid">VALID</span>
             {% else %}
-              <span class="badge bg-danger fs-6 px-3 py-2">REVOKED CERTIFICATE</span>
-              {% if cert.revoked_at %}
-                <div class="text-danger small fw-semibold mt-2">Revoked on {{ cert.revoked_at|date:"d F Y" }}</div>
-              {% endif %}
+              <span class="ct-badge ct-badge--revoked">REVOKED</span>
             {% endif %}
           </div>
+          {% if cert.status == 'ACTIVE' %}
+            <h1 class="mb-0" style="font-size: clamp(1.75rem, 5vw, 2.35rem);">Valid certificate</h1>
+          {% else %}
+            <h1 class="mb-0" style="font-size: clamp(1.75rem, 5vw, 2.35rem);">Revoked certificate</h1>
+            {% if cert.revoked_at %}
+              <p class="ct-text-red mb-0" style="margin-top: 8px; font-weight: 500;">Revoked on {{ cert.revoked_at|date:"d F Y" }}</p>
+            {% endif %}
+          {% endif %}
+        </div>
 
-          <div class="row g-4">
-            <div class="col-sm-6">
-              <div class="text-muted small text-uppercase">Recipient Name</div>
-              <div class="fs-5 fw-bold text-dark">{{ cert.recipient_name }}</div>
-            </div>
-            <div class="col-sm-6">
-              <div class="text-muted small text-uppercase">Certificate Type</div>
-              <div class="fs-5 fw-semibold text-dark">{{ cert.get_certificate_type_display }}</div>
-            </div>
-
-            <div class="col-sm-6">
-              <div class="text-muted small text-uppercase">Issuing Organization</div>
-              <div class="fs-6 fw-semibold text-dark">{{ cert.event.organization.name }}</div>
-            </div>
-            <div class="col-sm-6">
-              <div class="text-muted small text-uppercase">Event Name</div>
-              <div class="fs-6 fw-semibold text-dark">{{ cert.event.name }}</div>
-            </div>
-
-            <div class="col-sm-6">
-              <div class="text-muted small text-uppercase">Event Date</div>
-              <div class="fs-6 text-dark">{{ cert.event.event_date|date:"d F Y" }}</div>
-            </div>
-            <div class="col-sm-6">
-              <div class="text-muted small text-uppercase">Issue Date</div>
-              <div class="fs-6 text-dark">{{ cert.issued_at|date:"d F Y" }}</div>
-            </div>
+        <div class="ct-detail-list">
+          <div class="ct-detail-row">
+            <div class="ct-label">RECIPIENT</div>
+            <div style="font-weight: 600; font-size: 1.05rem;">{{ cert.recipient_name }}</div>
           </div>
+          <div class="ct-detail-row">
+            <div class="ct-label">CERTIFICATE TYPE</div>
+            <div>{{ cert.get_certificate_type_display }}</div>
+          </div>
+          <div class="ct-detail-row">
+            <div class="ct-label">ORGANIZATION</div>
+            <div style="font-weight: 500;">{{ cert.event.organization.name }}</div>
+          </div>
+          <div class="ct-detail-row">
+            <div class="ct-label">EVENT</div>
+            <div>{{ cert.event.name }}</div>
+          </div>
+          <div class="ct-detail-row">
+            <div class="ct-label">EVENT DATE</div>
+            <div>{{ cert.event.event_date|date:"d F Y" }}</div>
+          </div>
+          <div class="ct-detail-row">
+            <div class="ct-label">ISSUE DATE</div>
+            <div>{{ cert.issued_at|date:"d F Y" }}</div>
+          </div>
+          {% if cert.status != 'ACTIVE' and cert.revoked_at %}
+            <div class="ct-detail-row">
+              <div class="ct-label">REVOKED DATE</div>
+              <div class="ct-text-red">{{ cert.revoked_at|date:"d F Y" }}</div>
+            </div>
+          {% endif %}
+        </div>
 
-          <div class="alert alert-warning border-0 mt-5 mb-0 small">
-            <strong>Important Notice:</strong> Issued by a self-registered organization on CertiTrack. CertiTrack does not verify organization identity.
+        <div class="alert alert-warning mb-0">
+          <div>
+            <strong>Important notice:</strong> Issued by a self-registered organization on CertiTrack. CertiTrack does not verify organization identity.
           </div>
         </div>
-        <div class="card-footer bg-light border-top py-3 text-center">
-          <a href="{% url 'verify_form' %}" class="btn btn-outline-secondary btn-sm">Verify Another Certificate</a>
-        </div>
+      </div>
+
+      <div class="ct-card-footer">
+        <a href="{% url 'verify_form' %}" class="btn-ct-secondary">Check another certificate</a>
       </div>
     </div>
   </div>

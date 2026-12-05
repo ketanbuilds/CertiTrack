@@ -1,56 +1,58 @@
 {% extends 'base.html' %}
 
-{% block title %}Issue Certificate - {{ event.name }}{% endblock %}
+{% block title %}Issue Certificate - {{ event.name }} - CertiTrack{% endblock %}
 
 {% block content %}
-<div class="container py-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-      <div class="card shadow-sm border-0">
-        <div class="card-body p-4">
-          <h3 class="fw-bold mb-2">Issue Certificate</h3>
-          <p class="text-muted small mb-4">Event: <strong>{{ event.name }}</strong></p>
-
-          <form method="post" novalidate>
-            {% csrf_token %}
-            {% if form.non_field_errors %}
-              <div class="alert alert-danger py-2">
-                {% for err in form.non_field_errors %}{{ err }}<br>{% endfor %}
-              </div>
-            {% endif %}
-
-            <div class="mb-3">
-              <label for="{{ form.recipient_name.id_for_label }}" class="form-label fw-semibold">Recipient Name</label>
-              {{ form.recipient_name }}
-              {% if form.recipient_name.errors %}
-                <div class="text-danger small mt-1">{{ form.recipient_name.errors.0 }}</div>
-              {% endif %}
-              <div class="form-text small text-muted">Must start with an English letter; letters, spaces, and . - ' only (2-100 chars).</div>
-            </div>
-
-            <div class="mb-3">
-              <label for="{{ form.certificate_type.id_for_label }}" class="form-label fw-semibold">Certificate Type</label>
-              {{ form.certificate_type }}
-              {% if form.certificate_type.errors %}
-                <div class="text-danger small mt-1">{{ form.certificate_type.errors.0 }}</div>
-              {% endif %}
-            </div>
-
-            <div class="mb-3">
-              <label for="{{ form.identifier.id_for_label }}" class="form-label fw-semibold">Identifier (Optional)</label>
-              {{ form.identifier }}
-              {% if form.identifier.errors %}
-                <div class="text-danger small mt-1">{{ form.identifier.errors.0 }}</div>
-              {% endif %}
-              <div class="form-text small text-muted">Optional roll number, email, or badge ID (distinguishes recipients with the same name).</div>
-            </div>
-
-            <div class="d-flex justify-content-end gap-2 mt-4">
-              <a href="{% url 'event_detail' event.id %}" class="btn btn-outline-secondary">Cancel</a>
-              <button type="submit" class="btn btn-primary">Issue Certificate</button>
-            </div>
-          </form>
+<div class="ct-page">
+  <div class="ct-form-card">
+    <div class="ct-card">
+      <div class="ct-card-body ct-stack">
+        <div>
+          <span class="ct-label">SINGLE CERTIFICATE</span>
+          <span class="ct-gold-rule" aria-hidden="true"></span>
+          <h1 class="ct-title-gap" style="font-size: 1.75rem; margin-top: 12px;">Issue a certificate</h1>
+          <p class="ct-muted mb-0">Event: <strong>{{ event.name }}</strong></p>
         </div>
+
+        <form method="post" novalidate class="ct-form-stack">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+              <div>{% for err in form.non_field_errors %}{{ err }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</div>
+            </div>
+          {% endif %}
+
+          <div>
+            <label for="{{ form.recipient_name.id_for_label }}" class="form-label">Recipient name</label>
+            {{ form.recipient_name }}
+            {% if form.recipient_name.errors %}
+              <div class="ct-field-error">{{ form.recipient_name.errors.0 }}</div>
+            {% endif %}
+            <div class="form-text">Must start with an English letter; letters, spaces, and . - ' only (2-100 chars).</div>
+          </div>
+
+          <div>
+            <label for="{{ form.certificate_type.id_for_label }}" class="form-label">Certificate type</label>
+            {{ form.certificate_type }}
+            {% if form.certificate_type.errors %}
+              <div class="ct-field-error">{{ form.certificate_type.errors.0 }}</div>
+            {% endif %}
+          </div>
+
+          <div>
+            <label for="{{ form.identifier.id_for_label }}" class="form-label">Identifier (optional)</label>
+            {{ form.identifier }}
+            {% if form.identifier.errors %}
+              <div class="ct-field-error">{{ form.identifier.errors.0 }}</div>
+            {% endif %}
+            <div class="form-text">Optional roll number, email, or badge ID to tell apart recipients with the same name.</div>
+          </div>
+
+          <div class="ct-form-stack" style="margin-top: 8px;">
+            <button type="submit" class="btn-ct-primary btn-ct-block">Issue certificate &rarr;</button>
+            <a href="{% url 'event_detail' event.id %}" class="btn-ct-secondary btn-ct-block">Cancel</a>
+          </div>
+        </form>
       </div>
     </div>
   </div>

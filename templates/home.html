@@ -1,106 +1,120 @@
 {% extends 'base.html' %}
 
-{% block title %}CertiTrack - Issue & Verify Certificates{% endblock %}
+{% block title %}Home - CertiTrack{% endblock %}
+
+{% block meta_description %}
+<meta name="description" content="Issue certificates for your college club's events. Each one has a code and a QR that opens a public page showing whether it is valid.">
+{% endblock %}
 
 {% block content %}
-<div class="py-5 bg-white border-bottom">
-  <div class="container text-center py-4">
-    <h1 class="display-4 fw-bold text-dark mb-3">Issue certificates. Verify them online.</h1>
-    <p class="lead text-muted mx-auto" style="max-width: 650px;">
-      A Django-based platform for student clubs and community organizations to issue PDF certificates with QR codes linked to public verification pages.
-    </p>
-    <div class="mt-4 d-flex justify-content-center gap-3">
-      <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4">Get Started</a>
-      <a href="{% url 'verify_form' %}" class="btn btn-outline-secondary btn-lg px-4">Verify Certificate</a>
+<section class="ct-hero">
+  <div class="ct-container ct-hero-grid">
+    <div>
+      <span class="ct-pill-label">FOR COLLEGE CLUBS</span>
+      <h1 class="ct-hero-title">Certificates anyone can check.</h1>
+      <p class="ct-hero-sub">
+        Issue certificates for your club's events. Each one has a code and a QR that opens a public page showing whether it is valid.
+      </p>
+      <div class="ct-hero-actions">
+        <a href="{% url 'register' %}" class="btn-ct-primary">Create your club &rarr;</a>
+        <a href="{% url 'verify_form' %}" class="ct-link-plain">Check a certificate</a>
+      </div>
     </div>
-  </div>
-</div>
 
-<div class="container my-5">
-  <div class="row justify-content-center mb-5">
-    <div class="col-md-8 col-lg-6">
-      <div class="card shadow-sm border-0">
-        <div class="card-body p-4 text-center">
-          <h4 class="card-title fw-bold mb-3">Quick Certificate Verification</h4>
-          <p class="text-muted small mb-4">Enter a 13-character Certificate ID (e.g., CT-XXXXXXXXXX) to verify authenticity.</p>
-          <form method="get" action="{% url 'verify_form' %}" class="d-flex gap-2">
-            <input type="text" name="code" class="form-control form-control-lg font-monospace text-uppercase" placeholder="CT-XXXXXXXXXX" required>
-            <button type="submit" class="btn btn-dark btn-lg px-4">Verify</button>
-          </form>
+    <div class="ct-sample-wrap" aria-hidden="true">
+      <div class="ct-sample-cert">
+        <div class="ct-sample-cert-inner">
+          <div class="ct-sample-top">
+            <span class="ct-badge ct-badge--valid">VALID</span>
+            <span class="ct-sample-caption">Sample</span>
+          </div>
+          <span class="ct-label">CERTIFICATE OF PARTICIPATION</span>
+          <span class="ct-gold-rule"></span>
+          <div class="ct-serif" style="font-size: 1.65rem; margin-top: 18px; margin-bottom: 8px;">Aanya Sharma</div>
+          <p class="ct-muted" style="margin-bottom: 20px;">Annual Tech Symposium 2026</p>
+          <div style="border-top: 1px solid var(--ct-border); padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <span class="ct-sample-caption">Coding Club</span>
+            <span class="ct-sample-caption">CT-7K9M2P4Q8R</span>
+          </div>
         </div>
       </div>
     </div>
   </div>
+</section>
 
-  <div class="text-center mb-5">
-    <h2 class="fw-bold mb-4">How It Works</h2>
-    <div class="row g-4 text-start">
-      <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm p-3">
-          <div class="card-body">
-            <div class="badge bg-primary fs-5 mb-3">1</div>
-            <h5 class="fw-bold">Create Organization & Event</h5>
-            <p class="text-muted">Register your student club, invite team members, and define your workshop or competition details.</p>
-          </div>
-        </div>
+<div class="ct-page ct-section-stack">
+  <section aria-labelledby="check-strip-label">
+    <div class="ct-check-strip">
+      <div>
+        <label id="check-strip-label" for="home-code-input" class="ct-label">CHECK A CERTIFICATE</label>
+        <span class="ct-gold-rule" aria-hidden="true"></span>
       </div>
-      <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm p-3">
-          <div class="card-body">
-            <div class="badge bg-primary fs-5 mb-3">2</div>
-            <h5 class="fw-bold">Issue In Bulk or Manually</h5>
-            <p class="text-muted">Generate professional PDF certificates one by one or upload a CSV file with automatic batch validation.</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm p-3">
-          <div class="card-body">
-            <div class="badge bg-primary fs-5 mb-3">3</div>
-            <h5 class="fw-bold">Instant QR Verification</h5>
-            <p class="text-muted">Each certificate includes a unique QR code that opens its public verification record.</p>
-          </div>
-        </div>
-      </div>
+      <form method="get" action="{% url 'verify_form' %}" class="ct-check-form">
+        <input id="home-code-input" type="text" name="code" class="form-control ct-mono text-uppercase" placeholder="CT-XXXXXXXXXX" aria-label="Certificate code" required>
+        <button type="submit" class="btn-ct-primary">Check</button>
+      </form>
     </div>
-  </div>
+  </section>
 
-  <div class="text-center mb-5">
-    <h2 class="fw-bold mb-4">Platform Features</h2>
-    <div class="row g-4 text-start">
-      <div class="col-md-6 col-lg-3">
-        <div class="card h-100 border-0 shadow-sm p-2">
-          <div class="card-body">
-            <h5 class="fw-bold">Bulk Issuing</h5>
-            <p class="text-muted small">Upload CSV files of up to 100 recipients with in-memory validation and instant preview before issuing.</p>
-          </div>
+  <section aria-labelledby="how-it-works-heading">
+    <h2 id="how-it-works-heading" class="ct-heading-gap" style="font-size: 1.65rem;">How it works</h2>
+    <div class="ct-steps-grid">
+      <div class="ct-step-col">
+        <div>
+          <span class="ct-label">STEP 1</span>
+          <span class="ct-gold-rule" aria-hidden="true"></span>
         </div>
+        <h3>Set up your club</h3>
+        <p class="ct-muted mb-0">Create your club and add team members by username.</p>
+        <div class="ct-step-tag">FOR CLUB OWNERS</div>
       </div>
-      <div class="col-md-6 col-lg-3">
-        <div class="card h-100 border-0 shadow-sm p-2">
-          <div class="card-body">
-            <h5 class="fw-bold">QR Verification</h5>
-            <p class="text-muted small">Publicly accessible verification page confirms validity, event date, and recipient details in seconds.</p>
-          </div>
+
+      <div class="ct-step-col">
+        <div>
+          <span class="ct-label">STEP 2</span>
+          <span class="ct-gold-rule" aria-hidden="true"></span>
         </div>
+        <h3>Issue certificates</h3>
+        <p class="ct-muted mb-0">Add recipients one by one or upload a CSV, then download the PDFs.</p>
+        <div class="ct-step-tag">FOR YOUR TEAM</div>
       </div>
-      <div class="col-md-6 col-lg-3">
-        <div class="card h-100 border-0 shadow-sm p-2">
-          <div class="card-body">
-            <h5 class="fw-bold">Revoke Anytime</h5>
-            <p class="text-muted small">Organization owners can revoke compromised or incorrect certificates and re-issue corrections cleanly.</p>
-          </div>
+
+      <div class="ct-step-col ct-step-col--highlight">
+        <div>
+          <span class="ct-label">STEP 3</span>
+          <span class="ct-gold-rule" aria-hidden="true"></span>
         </div>
-      </div>
-      <div class="col-md-6 col-lg-3">
-        <div class="card h-100 border-0 shadow-sm p-2">
-          <div class="card-body">
-            <h5 class="fw-bold">Team Access</h5>
-            <p class="text-muted small">Role-based controls allow team members to create events and issue certificates while owners retain admin control.</p>
-          </div>
-        </div>
+        <h3>Check a certificate</h3>
+        <p class="mb-0">Scan the QR or enter the code to see if it is valid.</p>
+        <div class="ct-step-tag">FOR ANYONE</div>
       </div>
     </div>
-  </div>
+  </section>
+
+  <section aria-label="Key details">
+    <ul class="ct-checklist">
+      <li>
+        <span class="ct-check-mark" aria-hidden="true">&#10003;</span>
+        <span>One code per certificate</span>
+      </li>
+      <li>
+        <span class="ct-check-mark" aria-hidden="true">&#10003;</span>
+        <span>Revoke a wrong certificate any time</span>
+      </li>
+      <li>
+        <span class="ct-check-mark" aria-hidden="true">&#10003;</span>
+        <span>Upload a CSV of up to 100 names</span>
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="good-to-know-label">
+    <div class="ct-note-box">
+      <div id="good-to-know-label" class="ct-label ct-title-gap">GOOD TO KNOW</div>
+      <p class="mb-0 ct-muted">
+        CertiTrack shows the record the club saved. It does not prove a PDF was left unedited, and clubs sign up themselves, so we do not verify who they are.
+      </p>
+    </div>
+  </section>
 </div>
 {% endblock %}
